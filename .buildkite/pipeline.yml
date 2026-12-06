@@ -12,7 +12,7 @@ steps:
   - label: ":shield: Secret scan (gitleaks, full history)"
     key: secret_scan_gitleaks
     agents:
-      queue: ryzen-linux
+      queue: linux-ci
     command: |
       bash scripts/install-gitleaks.sh
       "$$HOME/.local/bin/gitleaks" git --redact --verbose .
@@ -20,7 +20,7 @@ steps:
   - label: ":svelte: Build frontend (web)"
     key: frontend_build
     agents:
-      queue: ryzen-linux
+      queue: linux-ci
     plugins:
       - docker#v5.13.0:
           image: "node:22-bookworm"
@@ -73,7 +73,7 @@ steps:
     depends_on:
       - frontend_build
     agents:
-      queue: ryzen-linux
+      queue: linux-ci
     plugins:
       - docker#v5.13.0:
           image: "mcr.microsoft.com/playwright:v1.65.0-noble"
@@ -108,7 +108,7 @@ steps:
     depends_on:
       - frontend_build
     agents:
-      queue: ryzen-linux
+      queue: linux-ci
     plugins:
       - docker#v5.13.0:
           image: "python:3.13-slim"
@@ -129,7 +129,7 @@ steps:
     depends_on:
       - build
     agents:
-      queue: ryzen-linux
+      queue: linux-ci
     env:
       SMOKE_IMAGE: stratechery-search-smoke
     commands:
@@ -174,7 +174,7 @@ steps:
       - docker_smoke
     if: build.branch == "main"
     agents:
-      queue: ryzen-linux
+      queue: linux-ci
     env:
       IMAGE: ghcr.io/nickbrett1/stratechery-search
       CACHE_REF: ghcr.io/nickbrett1/stratechery-search:buildcache
