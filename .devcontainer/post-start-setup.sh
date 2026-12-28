@@ -52,6 +52,24 @@ if command -v goose >/dev/null 2>&1; then
     fi
 fi
 
+# tailscaled is started with --background above, so it may not have joined the
+# tailnet yet when the agent starts. agent-dev.sh resolves the address it
+# advertises with `tailscale ip -4` and aborts ("no address to advertise")
+# when that is empty. Wait (bounded) for an address before starting the
+# agent; fail open after the timeout - the agent reports a missing address
+# itself and the project stays usable.
+if command -v tailscale >/dev/null 2>&1; then
+    echo "INFO: Waiting for Tailscale to assign an address..."
+    tailscale_wait=30
+    while [ "$tailscale_wait" -gt 0 ] && [ -z "$(tailscale ip -4 2>/dev/null | head -n1)" ]; do
+        sleep 1
+        tailscale_wait=$((tailscale_wait - 1))
+    done
+    if [ -z "$(tailscale ip -4 2>/dev/null | head -n1)" ]; then
+        echo "WARN: Tailscale has no IPv4 address after 30s - the container agent may not start."
+    fi
+fi
+
 echo "INFO: Checking the container agent..."
 if [ -x "/workspaces/stratechery-search/scripts/agent-dev.sh" ]; then
     "/workspaces/stratechery-search/scripts/agent-dev.sh" start || true
